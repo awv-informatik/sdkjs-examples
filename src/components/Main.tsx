@@ -22,7 +22,7 @@ export const Main: React.FC = () => {
   const busy = useStore(s => s.busy)
 
   React.useEffect(() => {
-    document.title = 'buerli-examples'
+    document.title = 'sdkjs-examples'
   }, [])
 
   return activeExample ? (

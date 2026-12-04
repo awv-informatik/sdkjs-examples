@@ -1,18 +1,18 @@
-# buerli-examples
+# sdkjs-examples
 
 A collection of examples showing how to use the ClassCAD API in TypeScript. 
 
 First, clone the repository
 
 ```shell
-git clone https://github.com/awv-informatik/buerli-examples
-cd buerli-examples
+git clone https://github.com/awv-informatik/sdkjs-examples
+cd sdkjs-examples
 yarn
 ```
 
 ### Create an account and get your ClassCAD key
 
-In order for **buerli-examples** to work, you need to have a running ClassCAD. You can either run it in the browser using WASM or connect to a local or remote ClassCAD server using SocketIO.
+In order for **sdkjs-examples** to work, you need to have a running ClassCAD. You can either run it in the browser using WASM or connect to a local or remote ClassCAD server using SocketIO.
 
 ### Running ClassCAD using WASM
 
