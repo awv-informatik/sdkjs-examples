@@ -6,7 +6,7 @@
     "buerli": {
       "hosting": {
         "production": [
-          "examples-buerli-io"
+          "sdkjs-examples"
         ]
       }
     }
