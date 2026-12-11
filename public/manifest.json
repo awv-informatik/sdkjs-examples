@@ -1,6 +1,6 @@
 {
-  "short_name": "buerli-examples",
-  "name": "buerli-examples",
+  "short_name": "sdkjs-examples",
+  "name": "sdkjs-examples",
   "icons": [
     {
       "src": "favicon.png",
