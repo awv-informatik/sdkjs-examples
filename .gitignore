@@ -13,6 +13,10 @@ _gitignore/
 # Firebase cache
 .firebase/
 
+# Local settings, e.g. your own CLASSCAD_PUBLIC_TOKEN: Vite reads them on top of .env
+.env.local
+.env.*.local
+
 # Logs
 logs
 *.log
