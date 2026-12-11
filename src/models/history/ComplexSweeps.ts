@@ -201,9 +201,14 @@ const builds: { [name: string]: Build } = {
     await keep(api.part.pipe({ id: part, path: [path], diameter: 1.6 }))
   },
 
-  // Three tubes start at work points on a manifold and run to a common collector: each polyline begins with a
+  // Three tubes start at work points on a manifold and run into a common collector: each polyline begins with a
   // reference to its work point, so the tubes follow when a work point moves.
-  'Manifold: three tubes from work points to a collector': async (api, part) => {
+  // The result is one solid with a clean bore: first three solid rods with the outer diameter are united, then three
+  // rods with the inner diameter along the same paths are united and subtracted. Three tubes with a wall, simply
+  // united, would leave the walls of each tube inside the others.
+  'Manifold: three tubes from work points to a collector, one solid with a clean bore': async (api, part) => {
+    const outer: ObjectID[] = []
+    const inner: ObjectID[] = []
     for (const [i, y] of [-80, 0, 80].entries()) {
       const point = await keep(api.part.workPoint({ id: part, name: 'Port' + (i + 1), position: pt([0, y, 0]) }))
       const path = await polyline(api, part, 'Runner' + (i + 1), [
@@ -213,8 +218,16 @@ const builds: { [name: string]: Build } = {
         { xa: 220, ya: 0, za: -120, r: 30 },
         { xr: 80 },
       ])
-      await keep(api.part.pipe({ id: part, name: 'Tube' + (i + 1), path: [path], diameter: 32, thickness: 2 }))
+      outer.push(await keep(api.part.pipe({ id: part, name: 'Outer' + (i + 1), path: [path], diameter: 32 })))
+      inner.push(await keep(api.part.pipe({ id: part, name: 'Bore' + (i + 1), path: [path], diameter: 28 })))
     }
+    const body = await keep(
+      api.part.boolean({ id: part, name: 'Body', type: 'UNION', target: outer[0], tools: outer.slice(1) }),
+    )
+    const bore = await keep(
+      api.part.boolean({ id: part, name: 'Bore', type: 'UNION', target: inner[0], tools: inner.slice(1) }),
+    )
+    await keep(api.part.boolean({ id: part, name: 'Manifold', type: 'SUBTRACTION', target: body, tools: [bore] }))
   },
 
   // The path is picked on a body: the outline of the top face of a rounded plate. The profile of the seal is drawn
