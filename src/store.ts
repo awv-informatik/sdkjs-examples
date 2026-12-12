@@ -74,6 +74,7 @@ const toc: ExampleDef[] = [
   { exampleId: 'Loft', label: 'Loft Feature', file: 'history/Loft', type: 'Part' },
   { exampleId: 'FacePicks', label: 'Face and Edge Picks', file: 'history/FacePicks', type: 'Part' },
   { exampleId: 'ComplexSweeps', label: 'Complex Sweeps', file: 'history/ComplexSweeps', type: 'Part' },
+  { exampleId: 'SolidPicks', label: 'Solid API: Face and Edge Picks', file: 'history/SolidPicks', type: 'Part' },
   { exampleId: 'Gripper', label: 'Gripper Configurator', file: 'history/Gripper_Example', type: 'Part' },
   { exampleId: 'FlangePart', label: 'Flange Creator', file: 'history/FlangePrt', type: 'Part' },
   { exampleId: 'Flange', label: 'Flange Configurator', file: 'history/FlangeConfigurator', type: 'Part' },
