@@ -94,16 +94,15 @@ const twistedBar = async (api: Api, part: ObjectID) => {
   return keep(api.part.sweep({ id: part, name: 'Bar', profile: lines, path: [pathLine], twistAngle: Math.PI / 2 }))
 }
 
-// testSweep3: a box of 40 x 30 x 20 with its min corner at the origin. Three edges of its top face form the path: the
-// edge at the front, at the right and at the back. The profile is one of two shapes of a sketch far away from the box,
-// so it is moved to the path.
+// testSweep3: a box of 40 x 30 x 20 with its min corner at the origin. Three edges of its top face are picked
+// directly as the path (no composite curve): the edge at the front, at the right and at the back. The profile is one of
+// two shapes of a sketch far away from the box, so it is moved to the path.
 const alongBoxEdges = async (api: Api, part: ObjectID) => {
   const box = await keep(api.part.box({ id: part, length: 40, width: 30, height: 20 }))
   const { lines: edges } = await api.part.getGeometryIds({
     id: part,
     lines: [{ pos: { x: 20, y: 0, z: 20 } }, { pos: { x: 40, y: 15, z: 20 } }, { pos: { x: 20, y: 30, z: 20 } }],
   })
-  const path = await keep(api.part.compositeCurve({ id: part, references: edges }))
   const plane = await xyPlane(api, part)
   const sketch = await keep(api.part.sketch({ id: part, planeId: plane, name: 'Shapes' }))
   const circle = (await api.sketch.circle({ id: sketch, centerPos: { x: 200, y: -100, z: 0 }, radius: 2 })) as ObjectID
@@ -114,7 +113,7 @@ const alongBoxEdges = async (api: Api, part: ObjectID) => {
   })
   // The circle is moved to the path and turned perpendicular to it, so its center follows the edges of the box
   const sweep = await keep(
-    api.part.sweep({ id: part, name: 'Pipe', profile: [circle], path: [path], moveProfileToPath: true }),
+    api.part.sweep({ id: part, name: 'Pipe', profile: [circle], path: edges, moveProfileToPath: true }),
   )
   return { box, sweep, rectangle }
 }
@@ -294,7 +293,7 @@ const builds: Record<string, Build> = {
 
   // testSweep3: a circle of radius 2 along three edges of a box, volume of the sweep = PI * 2^2 * (2 * 40 + 30) = 1382.3
   // (the part with the box of 24000: 25382.3)
-  'Along the edges of a box (composite curve, moveProfileToPath)': async (api, part) => {
+  'Along the edges of a box (moveProfileToPath)': async (api, part) => {
     await alongBoxEdges(api, part)
   },
 
@@ -312,14 +311,14 @@ const builds: Record<string, Build> = {
   },
 
   // testCurveFeaturesAsRailAndPath: the path is a 3d polyline with a rounded corner (30 straight, a quarter circle of
-  // radius 10, 30 straight), referenced by a composite curve. Volume = PI * 3^2 * (60 + PI / 2 * 10) = 2140.6
+  // radius 10, 30 straight), used directly as the path. Volume = PI * 3^2 * (60 + PI / 2 * 10) = 2140.6
   'Along a 3d polyline with a rounded corner': async (api, part) => {
     const plane = await xyPlane(api, part)
     const profile = await circleSketch(api, part, plane, 3)
-    const polyline = await keep(
+    const path = await keep(
       api.part.advancedPolyline3d({
         id: part,
-        name: 'PathPolyline',
+        name: 'Path',
         pld: [
           { xa: 0, ya: 0, za: 0 },
           { xa: 0, ya: 0, za: 40, r: 10 },
@@ -327,7 +326,6 @@ const builds: Record<string, Build> = {
         ],
       }),
     )
-    const path = await keep(api.part.compositeCurve({ id: part, name: 'Path', references: [polyline] }))
     await keep(api.part.sweep({ id: part, profile: [profile], path: [path] }))
   },
 }

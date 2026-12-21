@@ -148,12 +148,12 @@ const builds: Record<string, Build> = {
   },
 
   // testCurveFeaturesAsRailAndPath: the path is a 3d polyline with a rounded corner (30 straight, a quarter circle of
-  // radius 10, 30 straight), referenced by a composite curve. Volume = PI * 3^2 * (60 + PI / 2 * 10) = 2140.6
+  // radius 10, 30 straight), used directly as the path. Volume = PI * 3^2 * (60 + PI / 2 * 10) = 2140.6
   'Along a 3d polyline with a rounded corner': async (api, part) => {
-    const polyline = await keep(
+    const path = await keep(
       api.part.advancedPolyline3d({
         id: part,
-        name: 'PathPolyline',
+        name: 'Path',
         pld: [
           { xa: 0, ya: 0, za: 0 },
           { xa: 0, ya: 0, za: 40, r: 10 },
@@ -161,7 +161,6 @@ const builds: Record<string, Build> = {
         ],
       }),
     )
-    const path = await keep(api.part.compositeCurve({ id: part, name: 'Path', references: [polyline] }))
     await keep(api.part.pipe({ id: part, path: [path], diameter: 6 }))
   },
 }

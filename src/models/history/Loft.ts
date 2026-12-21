@@ -212,7 +212,7 @@ const builds: Record<string, Build> = {
   },
 
   // testCurveFeaturesAsRailAndPath: the same loft along two 3d polylines with a corner on the second circle. Each
-  // polyline is referenced by a composite curve, which is the rail. Volume = 2 * PI * 30 / 3 * 700 = 43982
+  // polyline is a rail itself, no composite curve in between. Volume = 2 * PI * 30 / 3 * 700 = 43982
   'Rails: 3d polylines with a corner': async (api, part) => {
     const sketches = await hourglassProfiles(api, part)
     const rails: ObjectID[] = []
@@ -220,7 +220,7 @@ const builds: Record<string, Build> = {
       const polyline = await keep(
         api.part.advancedPolyline3d({
           id: part,
-          name: 'RailPolyline' + i,
+          name: 'Rail' + i,
           pld: [
             { xa: sign * 20, ya: 0, za: 0 },
             { xa: sign * 10, ya: 0, za: 30 },
@@ -228,15 +228,15 @@ const builds: Record<string, Build> = {
           ],
         }),
       )
-      rails.push(await keep(api.part.compositeCurve({ id: part, name: 'Rail' + i, references: [polyline] })))
+      rails.push(polyline)
     }
     await keep(api.part.loft({ id: part, profiles: sketches, rails }))
   },
 
   // testCurveFeaturesAsRailAndPath: two circles of radius 10 at z = 0 and z = 40 and two bridging curves which bulge
   // outwards. On each side two lines lead to the circles from below and to above them, the bridge between them is
-  // tangent to both. The loft follows the bridging curves, so it is bigger than the cylinder through the circles:
-  // volume > PI * 10^2 * 40 * 1.01 = 12692
+  // tangent to both. The bridging curves are the rails themselves. The loft follows them, so it is bigger than the
+  // cylinder through the circles: volume > PI * 10^2 * 40 * 1.01 = 12692
   'Rails: bridging curves': async (api, part) => {
     const sketch1 = await circleAt(api, part, 0, 10, 'Profile0')
     const sketch2 = await circleAt(api, part, 40, 10, 'Profile1')
@@ -254,9 +254,15 @@ const builds: Record<string, Build> = {
         endPos: xz(sign * 6, 50),
       })) as ObjectID
       const bridge = await keep(
-        api.part.bridgingCurve({ id: part, references: [line1, line2], continuity1: 'G1', continuity2: 'G1' }),
+        api.part.bridgingCurve({
+          id: part,
+          name: 'Rail' + i,
+          references: [line1, line2],
+          continuity1: 'G1',
+          continuity2: 'G1',
+        }),
       )
-      rails.push(await keep(api.part.compositeCurve({ id: part, name: 'Rail' + i, references: [bridge] })))
+      rails.push(bridge)
     }
     await keep(api.part.loft({ id: part, profiles: [sketch1, sketch2], rails }))
   },
